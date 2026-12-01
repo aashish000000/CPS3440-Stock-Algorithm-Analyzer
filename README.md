@@ -6,7 +6,39 @@ Team: Aashish Joshi, Aron Dardouri, and Bhartendra Kumar Mandal. See `CONTRIBUTI
 
 Site: https://aashish000000.github.io/CPS3440-Stock-Algorithm-Analyzer/
 
+Technical paper: [HTML](https://aashish000000.github.io/CPS3440-Stock-Algorithm-Analyzer/paper.html) · [PDF](docs/paper.pdf) · Presentation: [slides (.pptx)](presentation/CPS3440-Stock-Algorithm-Analyzer.pptx) · [speaker script](presentation/SPEAKER_SCRIPT.md)
+
 Notebook: [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/aashish000000/CPS3440-Stock-Algorithm-Analyzer/blob/main/notebooks/Stock_Algorithm_Analyzer.ipynb)
+
+![Maximum-subarray running time on the S&P 500 data (log-log): brute force, divide and conquer, and Kadane](docs/assets/max-subarray-time.png)
+
+## Problem
+
+Given 26 years of daily S&P 500 prices, answer two questions:
+
+1. **Best single trade:** for one stock, which buy day and later sell day give the largest profit per share? With daily price changes, this is the maximum-subarray problem.
+2. **Top movers:** across all tickers, which K stocks had the largest returns? This is Top-K selection.
+
+Each question is solved by several algorithms with very different costs, and the project measures whether the observed running times follow the theory.
+
+## Major results
+
+| Algorithm | 10,000 records | 1,000,000 records |
+| --- | --- | --- |
+| Brute force, Θ(n²) | 12.74 s (measured) | about 35.4 hours (projected, not run) |
+| Divide and conquer, Θ(n log n) | 10.6 ms | 1.28 s |
+| Kadane, Θ(n) | 2.91 ms | 311 ms |
+| Top-K full merge sort, Θ(n log n) | 19.7 ms | 4.26 s (18,638,382 comparisons) |
+| Top-K size-10 heap, Θ(n log k) | 1.61 ms | 156 ms (1,000,400 comparisons) |
+
+- Brute force is about 4,400 times slower than Kadane at 10,000 records, and its log-log slope (2.50) is close to the predicted 2.
+- Kadane's slope is 1.01 and divide and conquer's wall-clock slope is 1.04; the exact element-read count for divide and conquer follows n log n.
+- The heap does about 18 times fewer comparisons than the full sort at one million records, as Θ(n log k) versus Θ(n log n) predicts.
+- All three window algorithms return the same AAPL trade, and all three Top-K algorithms return the same top 10.
+
+## Technologies
+
+Python 3.12 (standard library for every algorithm), `unittest` for tests, matplotlib for charts, python-pptx for the slides, qrcode and Pillow for the site QR code, Google Colab for the research notebook, and GitHub Pages for the website.
 
 ## Layout
 
@@ -61,12 +93,19 @@ Place the Kaggle export at `data/SP500_Historical_Data.csv`. The original datase
 ```bash
 python3 -m analyzer --ticker AAPL --k 10
 python3 -m analyzer --ticker AAPL --k 10 --html docs/results.html
-python3 -m unittest discover -s tests
 ```
 
 On that file the three window algorithms agree: buy AAPL on 2002-10-08 at $0.20 and sell on 2025-12-02 at $285.92, profit $285.72 per share. Sort, heap, and quickselect agree on the top 10 buy-and-hold returns, led by NVDA at 210,811.11%.
 
 `--since` and `--until` take `YYYY-MM-DD`. `--fetch PATH` downloads a Yahoo Finance history and was not used for the paper or the benchmark. The offline sample is `tests/fixtures/sample.csv`.
+
+## Testing
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+The 22 tests cover the CLRS maximum-subarray example, empty and all-negative inputs, tie-breaking, agreement of brute force, divide and conquer, and Kadane on random inputs, the project's own merge sort and binary heap checked against Python's `sorted()` and `heapq`, Top-K edge cases (k = 0, k larger than the list, ties), loading the sample CSV and the command-line tool, and the benchmark's operation counts.
 
 ## Benchmark
 
@@ -97,4 +136,12 @@ google-chrome --headless --disable-gpu --no-sandbox \
 
 The deck is `presentation/CPS3440-Stock-Algorithm-Analyzer.pptx`. Rebuild it with `python3 presentation/build_slides.py`. The timed script is `presentation/SPEAKER_SCRIPT.md` (about 11 minutes at 150 words per minute). One slide carries the QR code for the site.
 
-Resume lines grounded in these measurements are in `CONTRIBUTIONS.md`.
+## Contributors
+
+| Member | Role |
+| --- | --- |
+| Aashish Joshi | Brute-force baseline, data loading and command-line tool, README and repository layout, Colab notebook |
+| Bhartendra Kumar Mandal | Divide and conquer, benchmark runner and figures, technical paper, site generator |
+| Aron Dardouri | Kadane's algorithm, Top-K (merge sort, binary heap, quickselect), pseudocode notes, slides and speaker script |
+
+Details and two resume bullets per member are in `CONTRIBUTIONS.md`.
